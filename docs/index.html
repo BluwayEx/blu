@@ -223,10 +223,26 @@ nav a:hover{color:var(--cyan); text-shadow:0 0 10px var(--cyan);}
   width:100%; aspect-ratio: 1 / 1; object-fit:cover; background:var(--ivory);
   border-bottom:1px solid var(--line); padding:0;
 }
+.product-card img{
+  pointer-events:auto;
+  cursor:pointer;
+}
 .product-info{ padding:18px 18px 20px; text-align:center; display:flex; flex-direction:column; gap:6px; flex:1; }
 .titulo-producto{ display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:2px; }
 .product-info h3{ color:var(--ink); font-size:1.08em; font-weight:700; }
-.product-info p{ color:var(--ink-soft); font-size:.86em; min-height:1.2em; }
+.product-info p{
+  color:var(--ink-soft);
+  font-size:.86em;
+  min-height:1.2em;
+
+  /* Limita la descripción a 2 líneas */
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
 
 .info-btn{
   width:28px; height:28px; display:flex; align-items:center; justify-content:center;
@@ -469,11 +485,41 @@ button.close:hover{ color:var(--cyan); }
 @keyframes pulsoB{ 0%,100%{transform:translate(-50%,-50%) scale(1);} 50%{transform:translate(-50%,-50%) scale(1.12);} }
 
 /* ===================== RESPONSIVE ===================== */
+
 @media (max-width:768px){
-  header h1{ font-size:1.4em; }
-  .hero{ padding:44px 16px 80px; }
-  .product-card{ flex:0 0 100%; }
-  .section-title{ font-size:1.5em; }
+  header{ padding:12px 16px; }
+  header h1{ font-size:1.25em; }
+  .menu-btn{ font-size:22px; }
+
+  .hero{ padding:30px 16px 64px; }
+  .hero h2.tagline{ font-size:1.4rem; margin-top:20px; }
+
+  .section-title{ font-size:1.3em; margin:2px 0 22px; }
+
+  .product-section{ padding:6px 3% 40px; }
+  .product-slider{ gap:14px; scroll-snap-type:x mandatory; }
+
+.product-card{ flex:0 0 52%; scroll-snap-align:center; }
+.product-info{ padding:10px 8px 12px; gap:4px; }
+.product-info h3{
+  font-size:.8em;
+  line-height:1.2;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  max-width:100%;
+}
+.titulo-producto{ min-width:0; width:100%; }
+.product-info p{
+  font-size:.68em;
+  line-height:1.35;
+  min-height:2.7em;
+}
+  .entero{ font-size:23px; }
+  .currency{ font-size:18px; }
+  .decimal{ font-size:15px; }
+
+  .btn{ height:42px; font-size:14px; margin:8px auto 2px; }
 }
 
 @media (prefers-reduced-motion: reduce){
@@ -651,11 +697,11 @@ button.close:hover{ color:var(--cyan); }
     </div>
 
     <div id="ratingValue" class="rating-text">
-        4.8 / 5
+  
     </div>
 
     <div id="ratingVotes" class="rating-text">
-        23 calificaciones
+    
     </div>
 
     <small id="ratingMessage"></small>
@@ -910,10 +956,13 @@ fetch(`${SUPABASE_URL}/rest/v1/productos`, {
       <div class="product-card" data-id="${producto.id}">
         <img src="${producto.imagen || 'imagenes/Camiseta.jpg'}">
         <div class="product-info">
+          
           <div class="titulo-producto">
             <h3>${producto.nombre}</h3>
-            <button class="info-btn"><i class="fa-solid fa-circle-info"></i></button>
           </div>
+
+
+          
           <p>${producto.descripcion || ""}</p>
           <div style="display:flex;align-items:baseline;gap:8px;justify-content:center;">
             <div class="price">
@@ -998,7 +1047,7 @@ let priceCurrent = 0;
 let amountCurrent = 1;
 
 document.addEventListener("click", async function(e){
-  if (e.target.closest(".info-btn")) {
+if (e.target.closest(".product-card img") || e.target.closest(".comprar-btn")) {
     const card = e.target.closest(".product-card");
     const id = Number(card.dataset.id);
     const producto = productosCache.find(p => p.id === id);
@@ -1040,7 +1089,6 @@ document.addEventListener("click", async function(e){
     document.getElementById("infoTotal").innerText = "$" + precio.toFixed(2);
 
 const anteriorEl = document.getElementById("infoPrecioAnterior");
-const badgeEl = document.getElementById("infoDescuento");
 const ahorroEl = document.getElementById("infoAhorro");
 if (producto.precio_anterior > 0) {
   const anterior = Number(producto.precio_anterior);
@@ -1048,13 +1096,10 @@ if (producto.precio_anterior > 0) {
   anteriorEl.style.display = "inline-block";
   const porcentaje = Math.round(100 - (precio / anterior * 100));
   const ahorro = (anterior - precio).toFixed(2);
-  badgeEl.innerText = "-" + porcentaje + "%";
-  badgeEl.style.display = "block";
   ahorroEl.innerText = `Ahorras $${ahorro} (${porcentaje}%)`;
   ahorroEl.style.display = "inline-block";
 } else {
   anteriorEl.style.display = "none";
-  badgeEl.style.display = "none";
   ahorroEl.style.display = "none";
 }
 
@@ -1101,10 +1146,7 @@ async function construirGaleria(producto){
   galeria.innerHTML = "";
   dots.innerHTML = "";
 
-  infoImageContainer.innerHTML = `
-    <div class="descuento-badge" id="infoDescuento" style="display:none;"></div>
-    <img id="infoImagen" src="" alt="">
-  `;
+  infoImageContainer.innerHTML = `<img id="infoImagen" src="" alt="">`;
 
   const imgPrincipal = producto.imagen || "imagenes/Camiseta.jpg";
   let imagenes = [imgPrincipal];
@@ -1121,6 +1163,7 @@ async function construirGaleria(producto){
   } catch (error) {
     console.log("Error cargando galería:", error);
   }
+  imagenes = imagenes.slice(0, 3);
   imagenes.forEach((src, i) => {
     const thumb = document.createElement("div");
     thumb.className = "info-thumb" + (i === 0 ? " activo" : "");
@@ -1178,13 +1221,7 @@ async function construirGaleria(producto){
 
 function seleccionarImagen(indice, imagenes){
   const infoImageContainer = document.querySelector(".info-image");
-  const badgeActual = document.getElementById("infoDescuento");
-  const badgeHTML = badgeActual ? badgeActual.outerHTML : '<div class="descuento-badge" id="infoDescuento" style="display:none;"></div>';
-
-  infoImageContainer.innerHTML = `
-    ${badgeHTML}
-    <img id="infoImagen" src="${imagenes[indice]}" alt="">
-  `;
+  infoImageContainer.innerHTML = `<img id="infoImagen" src="${imagenes[indice]}" alt="">`;
 
   document.querySelectorAll(".info-thumb").forEach((t, i) => { if (i < imagenes.length) t.classList.toggle("activo", i === indice); });
   document.querySelectorAll(".info-dot").forEach((d, i) => d.classList.toggle("activo", i === indice));
@@ -1273,15 +1310,14 @@ async function abrirModalPedido(nombreProducto){
 }
 
 document.addEventListener("click", async function(e){
-  /* Click en "Comprar" de la tarjeta del producto -> abre la ventana de INFORMACIÓN, no el pedido */
-  if (e.target.classList.contains("comprar-btn") || e.target.closest(".comprar-btn")) {
-    const boton = e.target.closest(".comprar-btn") || e.target;
-    const card = boton.closest(".product-card");
-    const infoBtn = card ? card.querySelector(".info-btn") : null;
-    if (infoBtn) infoBtn.click();
-    return;
-  }
-
+/* Click on "Buy" from the product card -> opens the INFORMATION window, not the order */
+if (e.target.classList.contains("comprar-btn") || e.target.closest(".comprar-btn")) {
+  const boton = e.target.closest(".comprar-btn") || e.target;
+  const card = boton.closest(".product-card");
+  const infoBtn = card ? card.querySelector(".info-btn") : null;
+  if (infoBtn) infoBtn.click();
+  return;
+}
   /* Click en "Comprar" DENTRO del modal de información -> ahí sí abre el pedido real */
   if (e.target.id === "infoComprarBtn" || e.target.closest("#infoComprarBtn")) {
     document.getElementById("infoModal").classList.remove("active");
@@ -1607,7 +1643,6 @@ ${referenciaExtra}
 
       <div class="info-main">
         <div class="info-image">
-          <div class="descuento-badge" id="infoDescuento" style="display:none;"></div>
           <img id="infoImagen" src="" alt="">
         </div>
         <div class="info-dots" id="infoDots"></div>
@@ -1619,7 +1654,7 @@ ${referenciaExtra}
     <span class="estrellas">
      <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i>
         </span>
-          <span class="valor" id="infoRatingValor">4.8</span>
+          <span class="valor" id="infoRatingValor"></span>
           <span class="opiniones" id="infoRatingOpiniones">(128 opiniones)</span>
          </div>
          <span id="infoCategoria" class="info-categoria"></span>
@@ -1681,7 +1716,6 @@ ${referenciaExtra}
     Recargar página
   </button>
 </div>
-
 <script>
 /*====================================
     PROTECCIÓN CON REDIRECCIÓN
@@ -1739,8 +1773,7 @@ const average = document.getElementById("ratingValue");
 const votes = document.getElementById("ratingVotes");
 
 const message = document.getElementById("ratingMessage");
-
-// Datos simulados (después vendrán de Supabase)
+//Simulated data (afterwards it will come from Supabase)
 
 let promedio = 4.8;
 
@@ -1808,12 +1841,7 @@ stars.forEach(star=>{
         totalVotos++;
 
         promedio=((promedio*(totalVotos-1))+rating)/totalVotos;
-
-        average.innerText=promedio.toFixed(1);
-
-        votes.innerText=totalVotos+" calificaciones";
-
-        message.innerText="❤️ Gracias por apoyar BluWay";
+        message.innerText=" Gracias por apoyar BluWay";
 
         message.style.opacity=1;
 
