@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BluWay | Sin Límites</title>
+<title>BluWay | Confortable</title>
 <link rel="icon" type="image/jpeg" href="imagenes/icono.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Playfair+Display:ital@1&display=swap" rel="stylesheet">
@@ -553,7 +553,7 @@ button.close:hover{ color:var(--cyan); }
 
     font-size:25px;
 
-    color:#d8d8d8;
+    color:#00f7ff;
 
     cursor:pointer;
 
@@ -563,7 +563,7 @@ button.close:hover{ color:var(--cyan); }
 
 .stars i.active{
 
-    color:#FFD700;
+    color:#2ad7f9;
 
     text-shadow:0 0 10px rgba(255,215,0,.8);
 
@@ -657,7 +657,7 @@ button.close:hover{ color:var(--cyan); }
   <div class="perfil">
     <img id="fotoPerfil" src="imagenes/icono.jpg" alt="Foto de perfil">
     <h3 id="nombrePerfil">BluWay</h3>
-    <p id="correoPerfil">Sin Límites</p>
+    <p id="correoPerfil">Confortablep>
   </div>
   <a href="index.html"><i class="fa-solid fa-house"></i> Inicio</a>
 <a href="bluwaytv.html" id="menuTV">
@@ -676,6 +676,10 @@ button.close:hover{ color:var(--cyan); }
 
     <a href="https://www.facebook.com/profile.php?id=61597867470371" target="_blank">
         <i class="fab fa-facebook-f"></i>
+    </a>
+
+    <a href="https://www.youtube.com/@rony7211" target="_blank">
+        <i class="fab fa-youtube"></i>
     </a>
 </div>
 
@@ -723,7 +727,7 @@ button.close:hover{ color:var(--cyan); }
       <div id="listaSugerencias" class="lista-sugerencias"></div>
     </div>
 
-    <h2 class="tagline">De tu elección</h2>
+    <h2 class="tagline">Portal</Portal></h2>
   </div>
 </section>
 
@@ -737,7 +741,7 @@ button.close:hover{ color:var(--cyan); }
   </div>
 </section>
 
-<footer>© 2026 BluWay | Sin Límites</footer>
+<footer>© 2026 BluWay | Confort</footer>
 
 <script src="js/fondos.js"></script>
 
@@ -769,7 +773,7 @@ if (data.session) {
   });
 	} else {
   nombrePerfil.textContent = "BluWay";
-  textoPerfil.textContent = "Sin Límites";
+  textoPerfil.textContent = "Confortable";
   fotoPerfil.src = "imagenes/icono.jpg";
   const usuarioPedido = document.getElementById("usuarioPedido");
   if (usuarioPedido) usuarioPedido.value = "No has iniciado sesión";
@@ -791,7 +795,7 @@ document.getElementById("perfilUsuario").innerHTML = `<i class="fa-solid fa-circ
   document.getElementById("menuTV").style.display = "none";
   document.getElementById("fotoPerfil").src = "imagenes/icono.jpg";
   document.getElementById("nombrePerfil").innerText = "BluWay";
-  document.getElementById("correoPerfil").innerText = "Sin Límites";
+  document.getElementById("correoPerfil").innerText = "Confortable";
   document.getElementById("perfilUsuario").innerHTML = " Iniciar sesión";
   console.log("No hay usuario conectado");
 }
