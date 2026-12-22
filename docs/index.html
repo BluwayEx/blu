@@ -1144,92 +1144,11 @@ document.getElementById("infoShareBtn").addEventListener("click", async ()=>{
 });
 
 async function construirGaleria(producto){
-  const galeria = document.getElementById("infoGaleria");
-  const dots = document.getElementById("infoDots");
   const infoImageContainer = document.querySelector(".info-image");
-  galeria.innerHTML = "";
-  dots.innerHTML = "";
-
-  infoImageContainer.innerHTML = `<img id="infoImagen" src="" alt="">`;
-
   const imgPrincipal = producto.imagen || "imagenes/Camiseta.jpg";
-  let imagenes = [imgPrincipal];
-
-  try {
-    const respuesta = await fetch(
-      `${SUPABASE_URL}/rest/v1/producto_imagenes?producto_id=eq.${producto.id}&order=orden.asc`,
-      { headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` } }
-    );
-    const extras = await respuesta.json();
-    if (extras && extras.length > 0) {
-      imagenes = imagenes.concat(extras.map(img => img.url));
-    }
-  } catch (error) {
-    console.log("Error cargando galería:", error);
-  }
-  imagenes = imagenes.slice(0, 3);
-  imagenes.forEach((src, i) => {
-    const thumb = document.createElement("div");
-    thumb.className = "info-thumb" + (i === 0 ? " activo" : "");
-    thumb.innerHTML = `<img src="${src}">`;
-    thumb.onclick = () => seleccionarImagen(i, imagenes);
-    galeria.appendChild(thumb);
-
-    const dot = document.createElement("div");
-    dot.className = "info-dot" + (i === 0 ? " activo" : "");
-    dot.onclick = () => seleccionarImagen(i, imagenes);
-    dots.appendChild(dot);
-  });
-
-  const videoThumb = document.createElement("div");
-  videoThumb.className = "info-thumb video-thumb";
-  videoThumb.innerHTML = `<i class="fa-solid fa-play"></i>`;
-  videoThumb.onclick = () => {
-    if (producto.video_url) {
-      const url = producto.video_url;
-      let mediaHTML = "";
-
-      // Detectar YouTube (watch, youtu.be, shorts)
-      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-
-      if (ytMatch) {
-        const videoId = ytMatch[1];
-        mediaHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0"
-          style="width:1000px;aspect-ratio:16/9;max-width:100%;margin:0 auto;display:block;border:none;border-radius:16px;"
-          allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-      } else if (url.includes("tiktok.com")) {
-        const match = url.match(/video\/(\d+)/);
-        const videoId = match ? match[1] : null;
-
-        if (videoId) {
-          mediaHTML = `<iframe src="https://www.tiktok.com/embed/v2/${videoId}"
-            style="width:280px;height:500px;max-width:100%;margin:0 auto;display:block;border:none;border-radius:16px;"
-            allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
-        } else {
-          mediaHTML = `<p style="text-align:center;color:#999;">Link de TikTok no válido</p>`;
-        }
-      } else {
-        mediaHTML = `<video id="infoImagen" src="${url}" autoplay controls
-          style="width:100%;aspect-ratio:1/1;border-radius:16px;background:#000;object-fit:contain;"></video>`;
-      }
-
-      document.querySelector(".info-image").innerHTML = mediaHTML;
-    } else {
-      alert("Video no disponible por el momento.");
-    }
-  };
-  galeria.appendChild(videoThumb);
-
-  document.getElementById("infoImagen").src = imgPrincipal;
+  infoImageContainer.innerHTML = `<img id="infoImagen" src="${imgPrincipal}" alt="">`;
 }
 
-function seleccionarImagen(indice, imagenes){
-  const infoImageContainer = document.querySelector(".info-image");
-  infoImageContainer.innerHTML = `<img id="infoImagen" src="${imagenes[indice]}" alt="">`;
-
-  document.querySelectorAll(".info-thumb").forEach((t, i) => { if (i < imagenes.length) t.classList.toggle("activo", i === indice); });
-  document.querySelectorAll(".info-dot").forEach((d, i) => d.classList.toggle("activo", i === indice));
-}
 
 
 function cerrarInfoModal(){
@@ -1643,13 +1562,10 @@ ${referenciaExtra}
     <button class="close-info" onclick="cerrarInfoModal()"><i class="fa-solid fa-xmark"></i></button>
     <div class="info-layout">
 
-      <div class="info-gallery" id="infoGaleria"></div>
-
       <div class="info-main">
         <div class="info-image">
           <img id="infoImagen" src="" alt="">
         </div>
-        <div class="info-dots" id="infoDots"></div>
       </div>
 
       <div class="info-details">
